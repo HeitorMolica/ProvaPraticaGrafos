@@ -109,4 +109,45 @@ public class Grafo {
 
         return new ResultadoCaminho(dist[destinoAlvo], comparacoes[0]);
     }
+    
+    // item 3.I - Heuristica Gulosa (vizinho mais proximo sem backtracking)
+    public ResultadoCaminho heuristicaGulosa(int origem, int destinoAlvo) {
+        long[] dist = new long[numVertices + 1];
+        boolean[] visitado = new boolean[numVertices + 1];
+        Arrays.fill(dist, Long.MAX_VALUE);
+
+        long comparacoes = 0;
+        int atual = origem;
+        dist[origem] = 0;
+
+        while (atual != -1 && atual != destinoAlvo) {
+            visitado[atual] = true;
+
+            int proximoVertice = -1;
+            int menorPeso = Integer.MAX_VALUE;
+
+            // avalia apenas os vizinhos imediatos nao visitados do vertice atual
+            for (Aresta aresta : adjacencias[atual]) {
+                int v = aresta.getDestino();
+                if (!visitado[v]) {
+                    comparacoes++; // conta comparacao de peso para escolher a menor aresta
+                    if (aresta.getPeso() < menorPeso) {
+                        menorPeso = aresta.getPeso();
+                        proximoVertice = v;
+                    }
+                }
+            }
+
+            // se encontrou vizinho valido, avanca e acumula a distancia
+            if (proximoVertice != -1) {
+                dist[proximoVertice] = dist[atual] + menorPeso;
+            }
+
+            atual = proximoVertice;
+        }
+
+        // se chegou ao destinoAlvo, dist[destinoAlvo] tera a soma; caso contrario, Long.MAX_VALUE
+        return new ResultadoCaminho(dist[destinoAlvo], comparacoes);
+    }
 }
+

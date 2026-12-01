@@ -17,11 +17,14 @@ public class ProvaPraticaGrafos {
      */
     
     public static void main(String[] args) {
-        System.out.println("=== PARTE 1: TESTES COM ALGORITMO DE DIJKSTRA ===\n");
-        //2.a ate 2.e)
+        System.out.println("=== TESTES EM GRAFOS COMPLETOS (DIJKSTRA VS HEURISTICA GULOSA) ===\n");
+        // Itens 2.II (a-e) e 3.II (a-e)
         executarTestesGrafosCompletos();
-        System.out.println("\n-------------------------------------------------\n");
-        // 2.f
+        
+        System.out.println("\n-----------------------------------------------------------------\n");
+        
+        System.out.println("=== TESTES EM INSTANCIAS REAIS (DIJKSTRA VS HEURISTICA GULOSA) ===\n");
+        // Itens 2.II (f) e 3.II (f)
         executarTestesCidades();
     }
 
@@ -30,9 +33,12 @@ public class ProvaPraticaGrafos {
         for (int n : tamanhosTeste) {
             Grafo g = Grafo.gerarGrafoCompleto(n, 1000);
             // origem sempre sera o primeiro vertice 1 e destino sempre sera o ultimo n
-            ResultadoCaminho res = g.dijkstra(1, n);
-            System.out.printf("n = %-6d | comparacoes = %d%n", n, res.getComparacoes());
-            }
+            ResultadoCaminho resDijkstra = g.dijkstra(1, n);
+            ResultadoCaminho resGuloso = g.heuristicaGulosa(1, n);
+            
+            System.out.printf("n = %-6d | Dijkstra = %-10d | Guloso = %d%n", 
+                n, resDijkstra.getComparacoes(), resGuloso.getComparacoes());   
+        }
     }
 
     private static void executarTestesCidades() {
@@ -56,17 +62,25 @@ public class ProvaPraticaGrafos {
 
             try {
                 Grafo grafoCidade = Leitor.lerArquivo(nomeArquivo, totalVertices);
-                ResultadoCaminho resultado = grafoCidade.dijkstra(1, totalVertices);
-                String distStr = null;
-                if(resultado.getDistanciaDestino() == Long.MAX_VALUE){
-                    distStr = "caminho impossivel";
-                }
-                else{
-                    distStr = String.valueOf(resultado.getDistanciaDestino());
-                }
-    
-                System.out.printf("instancia: %-24s | distancia (1 -> %d): %-12s | comparacoes: %d%n", nomeArquivo, totalVertices, distStr, resultado.getComparacoes());
+                
+                // Executa Dijkstra (Item 2.II.f)
+                ResultadoCaminho resDijkstra = grafoCidade.dijkstra(1, totalVertices);
+                String distDijkstraStr = (resDijkstra.getDistanciaDestino() == Long.MAX_VALUE) 
+                        ? "caminho impossivel" 
+                        : String.valueOf(resDijkstra.getDistanciaDestino());
 
+                // Executa Heuristica Gulosa no mesmo grafo (Item 3.II.f)
+                ResultadoCaminho resGuloso = grafoCidade.heuristicaGulosa(1, totalVertices);
+                String distGulosoStr = (resGuloso.getDistanciaDestino() == Long.MAX_VALUE) 
+                        ? "caminho impossivel" 
+                        : String.valueOf(resGuloso.getDistanciaDestino());
+    
+                System.out.printf("Instancia: %s (1 -> %d)%n", nomeArquivo, totalVertices);
+                System.out.printf("  [Dijkstra] Distancia: %-18s | Comparacoes: %d%n", 
+                        distDijkstraStr, resDijkstra.getComparacoes());
+                System.out.printf("  [Guloso]   Distancia: %-18s | Comparacoes: %d%n%n", 
+                        distGulosoStr, resGuloso.getComparacoes());
+                
             } catch (IOException e) {
                 System.err.println("falha ao ler '" + nomeArquivo + e.getMessage());
             }
